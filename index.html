@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Sentinel AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f1e;color:#e2e8f0;font-family:Arial,sans-serif}
+header{padding:30px 20px;background:#111d32;border-bottom:2px solid #38bdf8}
+h1{color:#38bdf8;margin:0}
+main{max-width:1000px;margin:auto;padding:20px}
+.panel{background:#111d32;padding:20px;border-radius:12px;margin:18px 0;border:1px solid #263850}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#111d32;padding:16px 8px;text-align:center;border-radius:10px}
+.stat strong{display:block;font-size:30px}
+.urgent{color:#fb7185}
+.important{color:#fbbf24}
+.normal{color:#4ade80}
+button{background:#38bdf8;color:#080f1e;border:0;padding:14px;border-radius:8px;font-weight:bold;cursor:pointer;margin:5px 0}
+input,textarea{width:100%;background:#080f1e;color:white;border:1px solid #475569;border-radius:8px;padding:12px;margin:8px 0;font-size:16px}
+textarea{min-height:120px}
+small,footer{color:#94a3b8}
+footer{text-align:center;padding:25px}
+.email{border-left:3px solid #38bdf8;padding:12px;margin:12px 0;background:#0b1425;border-radius:5px}
+</style>
+</head>
+<body>
+<header>
+<small>CYBERSECURITY | EMAIL INTELLIGENCE</small>
+<h1>Morning Sentinel AI</h1>
+<p>Intelligent Email Triage & Threat Assessment</p>
+<small>Interactive Portfolio Demonstration</small>
+</header>
+<main>
+<div class="panel">
+<h2>Security Operations Dashboard</h2>
+<p>Prioritize communications, identify potential threats and recommend safe actions.</p>
+<button onclick="briefing()">Run Morning Briefing</button>
+</div>
+<div class="stats">
+<div class="stat urgent"><strong id="u">0</strong>Urgent</div>
+<div class="stat important"><strong id="i">0</strong>Important</div>
+<div class="stat normal"><strong id="n">0</strong>Non-Urgent</div>
+</div>
+<div class="panel">
+<h2>Morning Email Briefing</h2>
+<div id="brief">Select Run Morning Briefing to begin.</div>
+</div>
+<div class="panel">
+<h2>Email Threat Analyzer</h2>
+<p>Enter a fictional email to evaluate its potential security risks.</p>
+<label>Sender</label>
+<input id="sender" placeholder="sender@example.com">
+<label>Subject</label>
+<input id="subject" placeholder="Email subject">
+<label>Message</label>
+<textarea id="message" placeholder="Enter email content"></textarea>
+<button onclick="analyze()">Analyze Email</button>
+<div id="result" aria-live="polite"></div>
+</div>
+<div class="panel">
+<h2>Privacy & Security</h2>
+<p>This demonstration uses fictional emails and local, rule-based analysis. It does not connect to Gmail, transmit messages or access personal accounts.</p>
+<p>AI-assisted development project demonstrating email prioritization, analytical thinking and cybersecurity awareness.</p>
+</div>
+</main>
+<footer>
+Morning Sentinel AI | Cybersecurity Portfolio Project
+</footer>
+<script>
+const emails=[
+{sender:"security@example.com",subject:"Unusual sign-in detected",body:"Verify your password immediately using this link."},
+{sender:"careers@example.com",subject:"Interview invitation",body:"Please reply to schedule your interview."},
+{sender:"billing@example.com",subject:"Payment dispute",body:"Review an unexpected payment today."},
+{sender:"training@example.com",subject:"Training opportunity",body:"Register for the upcoming cybersecurity workshop."},
+{sender:"newsletter@example.com",subject:"Weekly technology newsletter",body:"Read this week's technology news."}
+];
+function assess(s,b){
+const t=(s+" "+b).toLowerCase();
+let flags=[];
+if(/password|credential|social security/.test(t))flags.push("Sensitive information request");
+if(/immediately|urgent|act now/.test(t))flags.push("Pressure or urgency");
+if(/click|link|\\.zip|attachment/.test(t))flags.push("Potentially unsafe link or attachment");
+if(/unusual sign-in|payment dispute|fraud/.test(t))flags.push("Account or financial security concern");
+if(flags.length)return {level:"Urgent",css:"urgent",flags,action:"Verify independently through an official website or trusted contact. Do not open suspicious links."};
+if(/interview|reply|deadline|training|register|application/.test(t))return {level:"Important",css:"important",flags:[],action:"Verify the sender and review for follow-up."};
+return {level:"Non-Urgent",css:"normal",flags:[],action:"Review when convenient."};
+}
+function add(parent,tag,value,css){
+const el=document.createElement(tag);
+el.textContent=value;
+if(css)el.className=css;
+parent.appendChild(el);
+return el;
+}
+function briefing(){
+const box=document.getElementById("brief");
+box.replaceChildren();
+let counts={urgent:0,important:0,normal:0};
+const ranked=emails.map(e=>({...e,r:assess(e.subject,e.body)}));
+const order={urgent:0,important:1,normal:2};
+ranked.sort((a,b)=>order[a.r.css]-order[b.r.css]);
+ranked.forEach(e=>{
+counts[e.r.css]++;
+const card=add(box,"div","","email");
+add(card,"strong",e.r.level,e.r.css);
+add(card,"h3",e.subject);
+add(card,"small",e.sender);
+add(card,"p",e.body);
+add(card,"p",e.r.action);
+});
+document.getElementById("u").textContent=counts.urgent;
+document.getElementById("i").textContent=counts.important;
+document.getElementById("n").textContent=counts.normal;
+add(box,"h3","Top Three Actions");
+add(box,"p","1. Verify the account security alert.");
+add(box,"p","2. Investigate the payment dispute safely.");
+add(box,"p","3. Respond to the verified interview invitation.");
+}
+function analyze(){
+const s=document.getElementById("subject").value;
+const b=document.getElementById("message").value;
+const sender=document.getElementById("sender").value;
+const box=document.getElementById("result");
+box.replaceChildren();
+if(!b.trim()){
+add(box,"p","Please enter an email message.");
+return;
+}
+const r=assess(s,b);
+add(box,"h3",r.level,r.css);
+add(box,"p","Sender: "+(sender||"Not provided"));
+add(box,"p","Warning signs: "+(r.flags.join("; ")||"No matching warning signs detected."));
+add(box,"p","Recommended action: "+r.action);
+add(box,"small","Rule-based assessment only. A message is not guaranteed safe or malicious by this result.");
+}
+</script>
+</body>
+</html>
